@@ -2,9 +2,13 @@
 <!-- ! THIS IS A PROTOTYPE ! -->
 <!-- ! DO   NOT  USE   YET ! -->
 
-<!-- █▄█ ▀█▀ █▀▄   █▀▀ █▀█ █▀▀ █▀▀ -->
-<!-- █▀█  █  █▀▄   █   █▀█ █▀  █▀  -->
-<!-- ▀ ▀  ▀  ▀▀  ▀ ▀▀▀ ▀ ▀ ▀   ▀▀▀ -->
+<!--
+█▄█ ▀█▀ █▀▄   █▀▀ █▀█ █▀▀ █▀▀
+█▀█  █  █▀▄   █   █▀█ █▀  █▀ 
+▀ ▀  ▀  ▀▀  ▀ ▀▀▀ ▀ ▀ ▀   ▀▀▀
+-->
+
+<!-- Open-Source GPX Extension for MTB. -->
 
 <xs:schema
 	xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -23,6 +27,7 @@
 		<xs:annotation>
 			<xs:documentation>Standardized difficulty levels for trails and features.</xs:documentation>
 		</xs:annotation>
+
 		<xs:restriction base="xs:string">
 			<xs:enumeration value="0"/>
 			<xs:enumeration value="1"/>
@@ -42,6 +47,7 @@
 		<xs:annotation>
 			<xs:documentation>Type of a feature.</xs:documentation>
 		</xs:annotation>
+
 		<xs:restriction base="xs:string">
 			<xs:enumeration value="drop"/>
 			<xs:enumeration value="jump"/>
@@ -64,15 +70,18 @@
 		<xs:annotation>
 			<xs:documentation>Container for notes.</xs:documentation>
 		</xs:annotation>
+
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element name="issue" maxOccurs="unbounded">
 					<xs:annotation>
 						<xs:documentation>Trail issue/maintenance note.</xs:documentation>
 					</xs:annotation>
+
 					<xs:complexType>
 						<xs:simpleContent>
 							<xs:extension base="xs:string">
+								<xs:attribute name="for" type="xs:integer" use="optional"/>
 								<xs:attribute name="opened" type="xs:dateTime" use="required"/>
 								<xs:attribute name="closed" type="xs:dateTime" use="optional"/>
 							</xs:extension>
@@ -87,6 +96,7 @@
 		<xs:annotation>
 			<xs:documentation>Container for file contributors.</xs:documentation>
 		</xs:annotation>
+
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element name="user" maxOccurs="unbounded">
@@ -113,23 +123,55 @@
 
 	<xs:attribute name="id" type="xs:integer"/>
 
+	<!-- TODO: Forks. -->
+	<xs:element name="fork">
+		<xs:annotation>
+			<xs:documentation>A fork in the trail.</xs:documentation>
+		</xs:annotation>
 
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="mtbx:branch" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+			<xs:attribute ref="mtbx:id"/>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="branch">
+		<xs:annotation>
+			<xs:documentation>A branch in the trail.</xs:documentation>
+		</xs:annotation>
+
+		<xs:complexType>
+			<xs:attribute ref="mtbx:id" use="required"/>
+			<!-- ! The default won't be applied in the code automatically ! -->
+			<xs:attribute name="start" type="xs:integer" use="optional"/>
+			<xs:attribute name="alternate" type="xs:boolean" use="optional">
+				<xs:annotation>
+					<xs:documentation>Alternate route that merges back to the parent trail.</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+
+	<!-- TODO: ... -->
 	<xs:element name="waypoint_ref">
 		<xs:annotation>
 			<xs:documentation>Reference to a waypoint.</xs:documentation>
 		</xs:annotation>
+
 		<xs:complexType>
 			<xs:attribute ref="mtbx:id" use="required"/>
 			<xs:attribute name="waypoint_type" type="xs:string" use="required"/> <!-- TODO: ... -->
 		</xs:complexType>
 	</xs:element>
 
-	<!-- TODO: Forks. -->
-
+	<!-- TODO: ... -->
 	<xs:element name="feature_ref">
 		<xs:annotation>
 			<xs:documentation>Reference connecting a track point to a specific feature ID.</xs:documentation>
 		</xs:annotation>
+
 		<xs:complexType>
 			<xs:attribute ref="mtbx:id" use="required"/>
 		</xs:complexType>
@@ -139,6 +181,7 @@
 		<xs:annotation>
 			<xs:documentation>Collection of specific trail features (e.g., jumps, drops).</xs:documentation>
 		</xs:annotation>
+
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element name="feature" maxOccurs="unbounded">
