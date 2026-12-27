@@ -29,11 +29,31 @@
 		</xs:annotation>
 
 		<xs:restriction base="xs:string">
-			<xs:enumeration value="0"/>
-			<xs:enumeration value="1"/>
-			<xs:enumeration value="2"/>
-			<xs:enumeration value="3"/>
-			<xs:enumeration value="4"/>
+			<xs:enumeration value="0">
+				<xs:annotation>
+					<xs:documentation>Easiest</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1">
+				<xs:annotation>
+					<xs:documentation>Easy</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="2">
+				<xs:annotation>
+					<xs:documentation>More Difficult</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="3">
+				<xs:annotation>
+					<xs:documentation>Very Difficult</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="4">
+				<xs:annotation>
+					<xs:documentation>Extremely Difficult</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
 
 			<xs:enumeration value="unknown"/>
 		</xs:restriction>
@@ -56,26 +76,44 @@
 		</xs:restriction>
 	</xs:simpleType>
 
+	<xs:simpleType name="EdgeType">
+		<xs:annotation>
+			<xs:documentation>The type of a fork edge.</xs:documentation>
+		</xs:annotation>
+
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="fork"></xs:enumeration>
+			<xs:enumeration value="merge"></xs:enumeration>
+			<xs:enumeration value="loop"></xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+
 	<!-- ================================================= -->
 	<!-- Custom Extension Elements                         -->
 	<!-- ================================================= -->
 
 	<xs:element name="difficulty" type="mtbx:DifficultyType">
 		<xs:annotation>
-			<xs:documentation>Trail or feature difficulty rating.</xs:documentation>
+			<xs:documentation>
+				Trail or feature difficulty rating.
+			</xs:documentation>
 		</xs:annotation>
 	</xs:element>
 
 	<xs:element name="notes">
 		<xs:annotation>
-			<xs:documentation>Container for notes.</xs:documentation>
+			<xs:documentation>
+				Container for notes.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element name="issue" maxOccurs="unbounded">
 					<xs:annotation>
-						<xs:documentation>Trail issue/maintenance note.</xs:documentation>
+						<xs:documentation>
+							Trail issue/maintenance note.
+						</xs:documentation>
 					</xs:annotation>
 
 					<xs:complexType>
@@ -94,7 +132,9 @@
 
 	<xs:element name="contributors">
 		<xs:annotation>
-			<xs:documentation>Container for file contributors.</xs:documentation>
+			<xs:documentation>
+				Container for file contributors.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
@@ -111,75 +151,148 @@
 
 	<xs:element name="title" type="xs:string">
 		<xs:annotation>
-			<xs:documentation>Contains a title.</xs:documentation>
+			<xs:documentation>
+				Contains a title.
+			</xs:documentation>
 		</xs:annotation>
 	</xs:element>
 
 	<xs:element name="details" type="xs:string">
 		<xs:annotation>
-			<xs:documentation>Contains details.</xs:documentation>
+			<xs:documentation>
+				Contains details.
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+
+	<xs:element name="id" type="xs:integer">
+		<xs:annotation>
+			<xs:documentation>
+				Identifier of a GPX element (e.g. a waypoint or trail).
+			</xs:documentation>
 		</xs:annotation>
 	</xs:element>
 
 	<xs:attribute name="id" type="xs:integer"/>
 
-	<!-- TODO: Forks. -->
-	<xs:element name="fork">
+	<xs:element name="pinned">
 		<xs:annotation>
-			<xs:documentation>A fork in the trail.</xs:documentation>
+			<xs:documentation>
+				Makes a point considered pinned.
+				Pinned points are special points on a trail that represent indexes and counts.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute ref="mtbx:id" use="required"></xs:attribute>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="edges">
+		<xs:annotation>
+			<xs:documentation>
+				The edges in the park.
+			</xs:documentation>
+		</xs:annotation>
+
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="mtbx:edge" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="edge">
+		<xs:annotation>
+			<xs:documentation>
+				An edge in the trail.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element ref="mtbx:branch" minOccurs="1" maxOccurs="unbounded"/>
 			</xs:sequence>
-			<xs:attribute ref="mtbx:id"/>
+			<xs:attribute ref="mtbx:id" use="required"/>
+			<xs:attribute name="type" type="mtbx:EdgeType" use="optional" default="fork">
+				<xs:annotation>
+					<xs:documentation>
+						How the branches meet: a fork, a merge, or a self-crossing loop.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="edge_point">
+		<xs:annotation>
+			<xs:documentation>
+				A point with an edge in the trail.
+			</xs:documentation>
+		</xs:annotation>
+
+		<xs:complexType>
+			<xs:attribute ref="mtbx:id" use="required"/>
 		</xs:complexType>
 	</xs:element>
 
 	<xs:element name="branch">
 		<xs:annotation>
-			<xs:documentation>A branch in the trail.</xs:documentation>
+			<xs:documentation>
+				A branch in the trail.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
 			<xs:attribute ref="mtbx:id" use="required"/>
 			<!-- ! The default won't be applied in the code automatically ! -->
-			<xs:attribute name="start" type="xs:integer" use="optional"/>
+			<xs:attribute name="start" type="xs:integer" use="optional" default="0"/>
 			<xs:attribute name="alternate" type="xs:boolean" use="optional">
 				<xs:annotation>
-					<xs:documentation>Alternate route that merges back to the parent trail.</xs:documentation>
+					<xs:documentation>
+						Alternate route that merges back to the parent trail.
+					</xs:documentation>
 				</xs:annotation>
 			</xs:attribute>
 		</xs:complexType>
 	</xs:element>
 
 	<!-- TODO: ... -->
-	<xs:element name="waypoint_ref">
+	<!-- TODO: HTTP References for shared items. -->
+	<!-- <xs:element name="waypoint_ref">
 		<xs:annotation>
-			<xs:documentation>Reference to a waypoint.</xs:documentation>
+			<xs:documentation>
+				Reference to a waypoint.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
 			<xs:attribute ref="mtbx:id" use="required"/>
-			<xs:attribute name="waypoint_type" type="xs:string" use="required"/> <!-- TODO: ... -->
+			<xs:attribute name="waypoint_type" type="xs:string" use="required"/>
 		</xs:complexType>
-	</xs:element>
+	</xs:element> -->
 
 	<!-- TODO: ... -->
-	<xs:element name="feature_ref">
+	<!-- <xs:element name="feature_ref">
 		<xs:annotation>
-			<xs:documentation>Reference connecting a track point to a specific feature ID.</xs:documentation>
+			<xs:documentation>
+				Reference connecting a track point to a specific feature ID.
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
 			<xs:attribute ref="mtbx:id" use="required"/>
 		</xs:complexType>
-	</xs:element>
+	</xs:element> -->
+	
+	<!-- <xs:element name="ref">
+		<xs:annotation></xs:annotation>
+	</xs:element> -->
 
 	<xs:element name="features">
 		<xs:annotation>
-			<xs:documentation>Collection of specific trail features (e.g., jumps, drops).</xs:documentation>
+			<xs:documentation>
+				Collection of specific trail features (e.g., jumps, drops).
+			</xs:documentation>
 		</xs:annotation>
 
 		<xs:complexType>
